@@ -13,7 +13,7 @@
 ![Data](https://img.shields.io/badge/Data-stays_in_your_browser-22A06B)
 [![CI](https://github.com/Benjamin-G-Leo/Fin_Track/actions/workflows/ci.yml/badge.svg)](https://github.com/Benjamin-G-Leo/Fin_Track/actions/workflows/ci.yml)
 
-[**Open the app**](https://fin-track-six-flame.vercel.app) · [**What it does**](#what-it-does) · [**Getting started**](#getting-started) · [**How it works**](#how-it-works) · [**Privacy**](#privacy-and-security)
+[**Open the app**](https://fin-track-six-flame.vercel.app) · [**What it does**](#what-it-does) · [**Getting started**](#getting-started) · [**How it works**](#how-it-works) · [**The logic**](#the-logic) · [**Privacy**](#privacy-and-security)
 
 <a href="https://fin-track-six-flame.vercel.app"><img src="docs/screenshots/dashboard.jpg" width="820" alt="Fin Track dashboard showing safe-to-spend per day and the 50/30/20 split"></a>
 
@@ -145,26 +145,24 @@ flowchart LR
   S -. category totals only .-> A
 ```
 
-### Project layout
+## The logic
 
-```text
-src/
-├── App.tsx            Navigation and page shell
-├── main.tsx           Start-up and unlock screen
-├── store.ts           Saved data and actions
-├── types.ts           Data schema and fixed lists
-├── views/             One file per tab
-├── components/        Forms, charts, dialogs and cards
-└── lib/               Logic with no UI
-    ├── quickAdd.ts, sms.ts, statement.ts      Reading input
-    ├── rules.ts, accounts.ts, transfers.ts    Categorising
-    ├── analytics.ts                           Dashboard maths
-    ├── excel.ts                               Import and export
-    ├── storage.ts, vault.ts                   Saving and encryption
-    ├── theme.ts                               Light and dark preference
-    ├── openrouter.ts, redact.ts               Optional AI and masking
-    └── core.test.ts                           Unit tests
-```
+**Understanding a line** such as `450 lunch swiggy UPI`:
+
+1. Find the date first, so its digits aren't mistaken for the amount. No date means today.
+2. Find the amount. A number marked with ₹, `k`, `L` or `cr` wins; otherwise it's the largest number.
+3. Find the account, such as "UPI" or "HDFC". What's left is the merchant.
+4. Match the words against the keyword rules to get a category. The longest matching keyword wins.
+5. Decide the type: expense, income, transfer or investment.
+
+**Avoiding duplicates.** Each transaction's ID is made from its date, amount and merchant. Importing the same statement twice
+gives the same IDs, so repeats are easy to spot.
+
+**Safe to spend.** Start with this month's income. Take away the bills still due, your savings target and what you've already
+spent, then divide by the days left.
+
+**Keeping data safe.** Every saved record is checked when the app loads, and good rows are kept even if others are damaged.
+With the app lock on, everything is encrypted before it's saved.
 
 ## Privacy and security
 
@@ -193,24 +191,80 @@ are limited to 10 MB and 50,000 rows.
 
 This project has not had an independent security audit.
 
-## Built with
+## Why these tools
 
-| Tool | Used for |
+| Technology | What it does here | Why it fits |
+|---|---|---|
+| **React 19** | The interface | Every chart and total updates when a transaction changes |
+| **TypeScript** | The code itself | Money and dates are easy to mix up; types catch that early |
+| **Browser `localStorage`** | Stores your records | Data stays on your device, with no account or server |
+| **Vite** | Dev server and build | Fast, and produces plain files that can be hosted anywhere |
+| **Tailwind CSS 4** | Styling | Light, dark and system themes from one set of styles |
+| **Recharts** | Charts | Charts written as React components |
+| **SheetJS** | Excel and CSV files | Reads the formats banks export, inside the browser. Installed from its official site because the npm copy is outdated. |
+| **`@noble/ciphers` + Web Crypto** | The app lock | Established encryption code, not home-made |
+| **vite-plugin-pwa** | Offline support | Saves the app itself on your device |
+| **Vitest + GitHub Actions** | Tests | Every push to `main` and pull request is checked automatically |
+| **Vercel** | Hosting | Serves the files and sets the security headers |
+
+## What each file does
+
+<details>
+<summary><b>Logic, in <code>src/lib/</code></b></summary>
+
+| File | What it does |
 |---|---|
-| React 19 and TypeScript | Interface and type safety |
-| Vite | Development server and build |
-| Tailwind CSS 4 | Styling, with light, dark and system themes |
-| Recharts | Charts |
-| Lucide | Icons |
-| SheetJS (`xlsx`) | Excel and CSV files |
-| `@noble/ciphers` and Web Crypto | Encryption |
-| vite-plugin-pwa | Offline support |
-| Vitest | Tests |
-| GitHub Actions | Tests and build on pull requests |
-| Vercel | Hosting |
+| [`quickAdd.ts`](src/lib/quickAdd.ts) | Turns one typed line into a transaction |
+| [`sms.ts`](src/lib/sms.ts) | Reads bank and UPI alerts |
+| [`statement.ts`](src/lib/statement.ts) | Finds the header and columns in a bank statement, and flags duplicates |
+| [`rules.ts`](src/lib/rules.ts) | Matches keywords to categories |
+| [`accounts.ts`](src/lib/accounts.ts) | Works out which account was used |
+| [`transfers.ts`](src/lib/transfers.ts) | Spots money moving between your own accounts |
+| [`analytics.ts`](src/lib/analytics.ts) | Dashboard sums, including safe-to-spend and 50/30/20 |
+| [`ids.ts`](src/lib/ids.ts) | Transaction IDs and merging |
+| [`validate.ts`](src/lib/validate.ts) | Checks and cleans every record |
+| [`dates.ts`](src/lib/dates.ts), [`format.ts`](src/lib/format.ts) | Dates, due dates and rupee formatting |
+| [`excel.ts`](src/lib/excel.ts) | Excel and CSV import and export |
+| [`storage.ts`](src/lib/storage.ts) | Saves and loads data in the browser |
+| [`vault.ts`](src/lib/vault.ts) | Encryption for the app lock |
+| [`openrouter.ts`](src/lib/openrouter.ts) | Optional AI requests, limited to free models |
+| [`redact.ts`](src/lib/redact.ts) | Hides account numbers and other identifiers before AI requests |
+| [`sample.ts`](src/lib/sample.ts) | Sample data |
+| [`theme.ts`](src/lib/theme.ts) | Light and dark themes |
+| [`core.test.ts`](src/lib/core.test.ts) | Unit tests |
 
-SheetJS is installed from its official download site rather than the npm registry, whose copy is
-outdated.
+</details>
+
+<details>
+<summary><b>Screens and components</b></summary>
+
+| File | What it does |
+|---|---|
+| [`main.tsx`](src/main.tsx), [`App.tsx`](src/App.tsx) | Start-up and unlock, then navigation |
+| [`store.ts`](src/store.ts) | The saved data and every action that changes it |
+| [`types.ts`](src/types.ts) | The shape of each record, and the fixed lists |
+| [`Dashboard.tsx`](src/views/Dashboard.tsx), [`Transactions.tsx`](src/views/Transactions.tsx), [`Budgets.tsx`](src/views/Budgets.tsx), [`Bills.tsx`](src/views/Bills.tsx), [`Goals.tsx`](src/views/Goals.tsx), [`Rules.tsx`](src/views/Rules.tsx) | One file per tab |
+| [`Data.tsx`](src/views/Data.tsx), [`Guide.tsx`](src/views/Guide.tsx) | The Import & Export and Tutorial tabs |
+| [`QuickAdd.tsx`](src/components/QuickAdd.tsx), [`TransactionForm.tsx`](src/components/TransactionForm.tsx) | Adding by typing a line or filling in a form |
+| [`SmartPaste.tsx`](src/components/SmartPaste.tsx), [`StatementImporter.tsx`](src/components/StatementImporter.tsx), [`PreviewTable.tsx`](src/components/PreviewTable.tsx) | Importing alerts and statements, with a preview |
+| [`SafeToSpend.tsx`](src/components/SafeToSpend.tsx), [`SplitCard.tsx`](src/components/SplitCard.tsx), [`Charts.tsx`](src/components/Charts.tsx), [`Insights.tsx`](src/components/Insights.tsx) | Dashboard cards |
+| [`AppLock.tsx`](src/components/AppLock.tsx), [`Unlock.tsx`](src/components/Unlock.tsx) | Turning on the lock, and unlocking |
+| [`OpenRouterModal.tsx`](src/components/OpenRouterModal.tsx) | AI settings |
+| [`SampleControls.tsx`](src/components/SampleControls.tsx), [`ThemeSwitch.tsx`](src/components/ThemeSwitch.tsx), [`Tour.tsx`](src/components/Tour.tsx), [`ui.tsx`](src/components/ui.tsx) | Sample data buttons, theme menu, tour and shared pieces |
+
+</details>
+
+<details>
+<summary><b>Project files</b></summary>
+
+| File | What it does |
+|---|---|
+| [`vercel.json`](vercel.json) | Security headers |
+| [`vite.config.ts`](vite.config.ts) | Build and offline settings |
+| [`ci.yml`](.github/workflows/ci.yml) | Runs the tests and build |
+| [`icon.svg`](public/icon.svg) | App icon |
+
+</details>
 
 ## Known limitations
 
