@@ -374,6 +374,11 @@ Vercel does not necessarily wait for the GitHub check, so merge only once it has
 
 </details>
 
+## License
+
+**All rights reserved.** You're welcome to read the code, but you may not copy, reuse, modify or deploy it without written
+permission. See [LICENSE](LICENSE).
+
 ---
 
 <sub>Built by [Ben Gary Leo](https://github.com/Benjamin-G-Leo) · [More projects](https://personal-website-ben-c6ea.vercel.app)</sub>
