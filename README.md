@@ -1,27 +1,27 @@
-# ₹ Fin Track
+<div align="center">
 
-A private, offline-capable personal finance tracker built for India. Record spending in plain words,
-import bank statements, watch your budgets and see how much you can safely spend each day.
+<img src="public/icon.svg" width="88" alt="Fin Track icon">
 
-**Live app:** https://fin-track-six-flame.vercel.app
+# Fin Track
 
-Your records stay in your own browser. There is no account, no server and no database.
+**A private money tracker for India that works offline.<br>Type “450 lunch swiggy UPI” and it files the expense.**
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-works_offline-5A0FC8?logo=pwa&logoColor=white)
+![Data](https://img.shields.io/badge/Data-stays_in_your_browser-22A06B)
+[![CI](https://github.com/Benjamin-G-Leo/Fin_Track/actions/workflows/ci.yml/badge.svg)](https://github.com/Benjamin-G-Leo/Fin_Track/actions/workflows/ci.yml)
+
+[**Open the app**](https://fin-track-six-flame.vercel.app) · [**What it does**](#what-it-does) · [**Getting started**](#getting-started) · [**How it works**](#how-it-works) · [**Privacy**](#privacy-and-security)
+
+<a href="https://fin-track-six-flame.vercel.app"><img src="docs/screenshots/dashboard.jpg" width="820" alt="Fin Track dashboard showing safe-to-spend per day and the 50/30/20 split"></a>
+
+*Sample data. No account, no server, no database.*
+
+</div>
 
 ---
-
-## Contents
-
-- [What it does](#what-it-does)
-- [Getting started](#getting-started)
-- [Using the app](#using-the-app)
-- [How the numbers are calculated](#how-the-numbers-are-calculated)
-- [How it works](#how-it-works)
-- [Tech stack](#tech-stack)
-- [Data model](#data-model)
-- [Privacy and security](#privacy-and-security)
-- [Development](#development)
-- [Deployment](#deployment)
-- [Known limitations](#known-limitations)
 
 ## What it does
 
@@ -41,32 +41,25 @@ Your records stay in your own browser. There is no account, no server and no dat
 Everything except the AI features works without an internet connection once the app has loaded.
 Amounts are shown in rupees with Indian digit grouping, for example `₹1,25,000.00`.
 
+![Category spending against budget, and spending through the month](docs/screenshots/charts.jpg)
+
 ## Getting started
 
-### Just use it
+**Just use it**
 
 1. Open the [live app](https://fin-track-six-flame.vercel.app). It starts with sample data.
 2. Explore, then press **Clear sample data**.
 3. Add your first transaction in the quick-add bar.
 4. Go to **Import & Export → Full backup** from time to time.
 
-### Run it on your computer
+**Run it on your computer**
 
 You need [Node.js](https://nodejs.org) 24 (the version used in CI) and npm.
 
 ```bash
 git clone https://github.com/Benjamin-G-Leo/Fin_Track.git
-```
-
-```bash
 cd Fin_Track
-```
-
-```bash
 npm install
-```
-
-```bash
 npm run dev
 ```
 
@@ -137,30 +130,6 @@ Free models have trade-offs: answers can be less accurate and vary between reque
 limits, and some are unavailable while **Only use providers that do not store prompts** is ticked.
 Always check results before saving. A low spending limit on your key is still sensible.
 
-## How the numbers are calculated
-
-**Safe to spend per day** (current month only)
-
-```text
-(income this month − bills due by month end − savings target − personal expenses)
-÷ days left in the month, including today
-```
-
-- The savings target is 20% of income unless you set one.
-- Investments made or still due count towards the target, and raise it if they exceed it.
-- Overdue bills count once for each missed period.
-
-**50/30/20** compares Needs (limit 50% of income), Wants (limit 30%) and Savings (aim for 20% or more).
-
-**Owed to Me** is reimbursable expenses minus reimbursable income, per merchant. Reimbursable amounts
-never count as your own spending or income.
-
-**Transfers** (including ATM withdrawals and credit card bill payments) are left out of totals, so
-money is not counted twice.
-
-**Duplicates** are detected from date, amount and merchant name. A confirmed repeat is kept with a
-`-2`, `-3` suffix on its id.
-
 ## How it works
 
 Fin Track is a static single-page app. All logic runs in the browser.
@@ -197,44 +166,6 @@ src/
     └── core.test.ts                           Unit tests
 ```
 
-## Tech stack
-
-| Tool | Used for |
-|---|---|
-| React 19 and TypeScript | Interface and type safety |
-| Vite | Development server and build |
-| Tailwind CSS 4 | Styling, with light, dark and system themes |
-| Recharts | Charts |
-| Lucide | Icons |
-| SheetJS (`xlsx`) | Excel and CSV files |
-| `@noble/ciphers` and Web Crypto | Encryption |
-| vite-plugin-pwa | Offline support |
-| Vitest | Tests |
-| GitHub Actions | Tests and build on pull requests |
-| Vercel | Hosting |
-
-SheetJS is installed from its official download site rather than the npm registry, whose copy is
-outdated.
-
-## Data model
-
-| Record | Fields |
-|---|---|
-| **Transaction** | `id`, `date`, `type`, `amount`, `category`, `subCategory`, `spendingNature`, `account`, `merchant`, `isReimbursable` |
-| **Budget** | `category`, `monthlyLimit` |
-| **RecurringBill** | `id`, `name`, `amount`, `frequency`, `nextDueDate`, `category`, `account` |
-| **SinkingFund** | `id`, `goalName`, `targetAmount`, `currentSaved`, `targetDate` |
-| **KeywordRule** | `keyword`, `category`, `subCategory`, `spendingNature` |
-
-- **Types:** Expense, Income, Transfer, Investment
-- **Categories:** Food & Dining, Rent & Housing, Transport, Utilities & Bills, Shopping, Health,
-  Entertainment, Salary, Investments, Other
-- **Spending nature:** Fixed Need, Variable Need, Want, Savings
-- **Bill frequency:** Monthly, Quarterly, Yearly
-
-Dates are stored as `YYYY-MM-DD` and amounts as positive numbers. Excel columns use the same field
-names. Data is saved under keys starting `fin_tracker_v1_`.
-
 ## Privacy and security
 
 **Where your data lives.** In your browser's `localStorage`. It does not sync, and each browser and web
@@ -262,7 +193,87 @@ are limited to 10 MB and 50,000 rows.
 
 This project has not had an independent security audit.
 
-## Development
+## Built with
+
+| Tool | Used for |
+|---|---|
+| React 19 and TypeScript | Interface and type safety |
+| Vite | Development server and build |
+| Tailwind CSS 4 | Styling, with light, dark and system themes |
+| Recharts | Charts |
+| Lucide | Icons |
+| SheetJS (`xlsx`) | Excel and CSV files |
+| `@noble/ciphers` and Web Crypto | Encryption |
+| vite-plugin-pwa | Offline support |
+| Vitest | Tests |
+| GitHub Actions | Tests and build on pull requests |
+| Vercel | Hosting |
+
+SheetJS is installed from its official download site rather than the npm registry, whose copy is
+outdated.
+
+## Known limitations
+
+- Bank presets and SMS reading have been tested on made-up examples, not a full range of real files.
+  Always check the preview.
+- AI features have had only a brief live test with made-up data. Free model quality is uneven.
+- Statements with a single amount column and a Dr/Cr marker are not supported.
+- No account balances, multi-device sync or multiple currencies.
+- Fin Track is a record-keeping tool, not financial advice.
+
+## Reference
+
+<details>
+<summary><b>How the numbers are calculated</b></summary>
+
+**Safe to spend per day** (current month only)
+
+```text
+(income this month − bills due by month end − savings target − personal expenses)
+÷ days left in the month, including today
+```
+
+- The savings target is 20% of income unless you set one.
+- Investments made or still due count towards the target, and raise it if they exceed it.
+- Overdue bills count once for each missed period.
+
+**50/30/20** compares Needs (limit 50% of income), Wants (limit 30%) and Savings (aim for 20% or more).
+
+**Owed to Me** is reimbursable expenses minus reimbursable income, per merchant. Reimbursable amounts
+never count as your own spending or income.
+
+**Transfers** (including ATM withdrawals and credit card bill payments) are left out of totals, so
+money is not counted twice.
+
+**Duplicates** are detected from date, amount and merchant name. A confirmed repeat is kept with a
+`-2`, `-3` suffix on its id.
+
+</details>
+
+<details>
+<summary><b>Data model</b></summary>
+
+| Record | Fields |
+|---|---|
+| **Transaction** | `id`, `date`, `type`, `amount`, `category`, `subCategory`, `spendingNature`, `account`, `merchant`, `isReimbursable` |
+| **Budget** | `category`, `monthlyLimit` |
+| **RecurringBill** | `id`, `name`, `amount`, `frequency`, `nextDueDate`, `category`, `account` |
+| **SinkingFund** | `id`, `goalName`, `targetAmount`, `currentSaved`, `targetDate` |
+| **KeywordRule** | `keyword`, `category`, `subCategory`, `spendingNature` |
+
+- **Types:** Expense, Income, Transfer, Investment
+- **Categories:** Food & Dining, Rent & Housing, Transport, Utilities & Bills, Shopping, Health,
+  Entertainment, Salary, Investments, Other
+- **Spending nature:** Fixed Need, Variable Need, Want, Savings
+- **Bill frequency:** Monthly, Quarterly, Yearly
+
+Dates are stored as `YYYY-MM-DD` and amounts as positive numbers. Excel columns use the same field
+names. Data is saved under keys starting `fin_tracker_v1_`.
+
+</details>
+
+<details>
+<summary><b>Development</b></summary>
 
 | Command | What it does |
 |---|---|
@@ -293,7 +304,10 @@ graphify update .
 
 If you add an external service, add its address to `connect-src` in `vercel.json`.
 
-## Deployment
+</details>
+
+<details>
+<summary><b>Deployment</b></summary>
 
 The app is hosted on Vercel, connected to this repository.
 
@@ -304,11 +318,8 @@ The app is hosted on Vercel, connected to this repository.
 
 Vercel does not necessarily wait for the GitHub check, so merge only once it has passed.
 
-## Known limitations
+</details>
 
-- Bank presets and SMS reading have been tested on made-up examples, not a full range of real files.
-  Always check the preview.
-- AI features have had only a brief live test with made-up data. Free model quality is uneven.
-- Statements with a single amount column and a Dr/Cr marker are not supported.
-- No account balances, multi-device sync or multiple currencies.
-- Fin Track is a record-keeping tool, not financial advice.
+---
+
+<sub>Built by [Ben Gary Leo](https://github.com/Benjamin-G-Leo) · [More projects](https://personal-website-ben-c6ea.vercel.app)</sub>
